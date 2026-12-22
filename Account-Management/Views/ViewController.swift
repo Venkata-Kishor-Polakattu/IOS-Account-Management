@@ -37,9 +37,8 @@ class ViewController: UIViewController {
         view.addSubview(balanceField)
         
         
-        accountTypeButton.setTitle("Select Account Type ", for: .normal)
+        resetAccountType()
         accountTypeButton.translatesAutoresizingMaskIntoConstraints = false
-        accountTypeButton.setImage(UIImage(systemName: "chevron.up"), for: .normal)
         accountTypeButton.semanticContentAttribute = .forceRightToLeft
         accountTypeButton.setTitleColor(.darkGray, for: .normal)
         accountTypeButton.backgroundColor = .systemGray4
@@ -52,6 +51,11 @@ class ViewController: UIViewController {
         submitButton.backgroundColor = .systemBlue
         submitButton.layer.cornerRadius = 15
         view.addSubview(submitButton)
+    }
+    
+    func resetAccountType(){
+        accountTypeButton.setTitle("Select Account Type ", for: .normal)
+        accountTypeButton.setImage(UIImage(systemName: "chevron.up"), for: .normal)
     }
     
     func setupConstraints(){
@@ -109,12 +113,19 @@ class ViewController: UIViewController {
         
         do {
             try accountManager.addAccount(account)
-            
+            showAlert(message: "Account Added successfully")
+            assignDefaultValues()
         }catch let error as AccountValidationError{
             showAlert(message: error.localizedDescription)
         }catch {
             showAlert(message: "Something went wrong")
         }
+    }
+    
+    func assignDefaultValues(){
+        holderNameField.text = ""
+        balanceField.text = ""
+        resetAccountType()
     }
     
     func showAlert(message: String){
