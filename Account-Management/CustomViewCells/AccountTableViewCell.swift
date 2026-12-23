@@ -20,21 +20,21 @@ class AccountTableViewCell: UITableViewCell {
         setupUI()
     }
 
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+    required init?(coder: NSCoder) { //UITableViewCell supports 2 initialization approaches. above one is programmatic initialization and this one is Storyboard initialization through NSCoder. the parent requires the coder initializer
+        fatalError("init(coder:) has not been implemented") // fatalErro means we intentionally don't support storyboard/XIB initialization in this class
     }
 
     private func setupUI() {
 
-        // Configure labels
+        
         [holderName, accountType, accountNumber, balance].forEach {
             $0.font = .systemFont(ofSize: 16, weight: .medium)
         }
 
-        // Configure button
+        
         viewButton.setTitle("View Details", for: .normal)
 
-        // First horizontal row
+        
         row1.axis = .horizontal
         row1.spacing = 12
         row1.alignment = .center
@@ -43,7 +43,7 @@ class AccountTableViewCell: UITableViewCell {
         row1.addArrangedSubview(holderName)
         row1.addArrangedSubview(accountType)
 
-        // Second horizontal row
+        
         row2.axis = .horizontal
         row2.spacing = 12
         row2.alignment = .center
@@ -52,7 +52,7 @@ class AccountTableViewCell: UITableViewCell {
         row2.addArrangedSubview(accountNumber)
         row2.addArrangedSubview(balance)
 
-        // Main vertical stack
+        
         verticalColumn.axis = .vertical
         verticalColumn.spacing = 8
         verticalColumn.alignment = .fill
@@ -61,7 +61,7 @@ class AccountTableViewCell: UITableViewCell {
         verticalColumn.addArrangedSubview(row2)
         verticalColumn.addArrangedSubview(viewButton)
 
-        // Add stack to cell
+        
         verticalColumn.translatesAutoresizingMaskIntoConstraints = false
 
         contentView.addSubview(verticalColumn)

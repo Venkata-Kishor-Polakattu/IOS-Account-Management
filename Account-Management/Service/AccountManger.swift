@@ -1,4 +1,8 @@
 class AccountManger : AccountService {
+    static let shared = AccountManger()
+    
+    private init() {}
+    
     let validator = AccountValidations()
     
     var accounts : [Account] = []

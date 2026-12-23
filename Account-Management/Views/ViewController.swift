@@ -2,7 +2,7 @@ import UIKit
 
 class ViewController: UIViewController {
     
-    let accountManager = AccountManger()
+    let accountManager = AccountManger.shared
 
     let holderNameField = UITextField()
     let balanceField = UITextField()
