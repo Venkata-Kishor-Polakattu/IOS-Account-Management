@@ -8,20 +8,23 @@ class ViewController: UIViewController {
     let balanceField = UITextField()
     let accountTypeButton = UIButton(type: .system)
     let submitButton = UIButton()
+    var isEditOperation = false
+    
+    var existingAccount : Account? = nil
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
         title = "Account Management"
-        view.backgroundColor = .systemOrange
+        view.backgroundColor = .systemGroupedBackground
         
         setupUI()
         setupConstraints()
+        applyFormState()
         setupActions()
     }
     
     func setupUI(){
-        holderNameField.placeholder = "Enter Account Holder name"
         holderNameField.translatesAutoresizingMaskIntoConstraints = false
         holderNameField.borderStyle = .roundedRect
         holderNameField.font = .systemFont(ofSize: 16)
@@ -29,7 +32,7 @@ class ViewController: UIViewController {
         view.addSubview(holderNameField)
         
         
-        balanceField.placeholder = "Enter Amount"
+        
         balanceField.translatesAutoresizingMaskIntoConstraints = false
         balanceField.borderStyle = .roundedRect
         balanceField.font = .systemFont(ofSize: 16)
@@ -37,25 +40,42 @@ class ViewController: UIViewController {
         view.addSubview(balanceField)
         
         
-        resetAccountType()
         accountTypeButton.translatesAutoresizingMaskIntoConstraints = false
         accountTypeButton.semanticContentAttribute = .forceRightToLeft
         accountTypeButton.setTitleColor(.darkGray, for: .normal)
         accountTypeButton.backgroundColor = .systemGray4
         accountTypeButton.layer.cornerRadius = 8
+        accountTypeButton.setImage(UIImage(systemName: "chevron.up"), for: .normal)
         view.addSubview(accountTypeButton)
         
         
-        submitButton.setTitle("Submit", for: .normal)
         submitButton.translatesAutoresizingMaskIntoConstraints = false
         submitButton.backgroundColor = .systemBlue
         submitButton.layer.cornerRadius = 15
         view.addSubview(submitButton)
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        applyFormState()
+    }
+    
     func resetAccountType(){
         accountTypeButton.setTitle("Select Account Type ", for: .normal)
-        accountTypeButton.setImage(UIImage(systemName: "chevron.up"), for: .normal)
+    }
+    
+    private func applyFormState(){
+        if isEditOperation {
+            submitButton.setTitle("Update", for: .normal)
+            holderNameField.text = existingAccount?.accountHolder
+            balanceField.text = existingAccount.map { String($0.balance)} ?? ""
+            accountTypeButton.setTitle(existingAccount?.accountType, for: .normal)
+        } else {
+            holderNameField.placeholder = "Enter Account Holder name"
+            balanceField.placeholder = "Enter Amount"
+            resetAccountType()
+            submitButton.setTitle("Submit", for: .normal)
+        }
     }
     
     func setupConstraints(){
@@ -106,20 +126,36 @@ class ViewController: UIViewController {
             let balance = Float(balanceField.text ?? "") ?? 0
 
             let account = Account(
+                accountNumber: isEditOperation ? existingAccount?.accountNumber : nil,
                 accountHolder: holderName,
                 accountType: accountType,
-                Balance: balance
+                balance: balance
             )
         
         do {
-            try accountManager.addAccount(account)
-            showAlert(message: "Account Added successfully", type: .success)
-            assignDefaultValues()
+            if isEditOperation {
+                
+                try accountManager.editAccount(account)
+                if let detailsVC = navigationController?.viewControllers.first(where: { $0 is AccountDetailsViewController}) as? AccountDetailsViewController{
+                    detailsVC.updateAccountDetails(account)
+                }
+                self.navigationController?.popViewController(animated: true)
+            }else {
+                try accountManager.addAccount(account)
+                assignDefaultValues()
+            }
+            showAlert(message: "Account \(isEditOperation ? "Updated" : "Added") successfully", type: .success)
+        
         }catch let error as AccountValidationError{
             showAlert(message: error.errorDiscription ?? "", type: .warning)
+        
+        }catch let error as BankError{
+            showAlert(message: error.errorDiscription, type: .warning)
+        
         }catch {
             showAlert(message: "Something went wrong", type: .error)
         }
+        isEditOperation = false
     }
     
     func assignDefaultValues(){

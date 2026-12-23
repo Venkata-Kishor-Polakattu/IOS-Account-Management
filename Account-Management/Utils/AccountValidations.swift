@@ -7,13 +7,20 @@ class AccountValidations{
             throw AccountValidationError.invalidHolderName
         }
         
-        guard account.Balance > 0 else {
+        guard account.balance > 0 else {
             throw AccountValidationError.invalidBalance
         }
     }
     
     func isStringValid(_ text : String) -> Bool{
         return !text.trimmed.isEmpty
+    }
+    
+    func validateAccountToUpdate(_ account: Account) throws {
+        
+        try validateAccountToAdd(account)
+        
+        
     }
 }
 

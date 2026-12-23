@@ -1,6 +1,6 @@
 import UIKit
 
-class AccountsListViewController: UIViewController, UITableViewDataSource{
+class AccountsListViewController: UIViewController, UITableViewDataSource, UITableViewDelegate{
     
     let accountTableView = UITableView()
     let accountManager = AccountManger.shared
@@ -20,7 +20,7 @@ class AccountsListViewController: UIViewController, UITableViewDataSource{
         print("Account List view is loaded")
         
         title = "Accounts"
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .systemGroupedBackground
         
         
         setupAddButton()
@@ -56,6 +56,7 @@ class AccountsListViewController: UIViewController, UITableViewDataSource{
         ])
         
         accountTableView.dataSource = self
+        accountTableView.delegate = self
         
         accountTableView.register(AccountTableViewCell.self, forCellReuseIdentifier: AccountTableViewCell.reuseIdentifier)
     }
@@ -71,7 +72,23 @@ class AccountsListViewController: UIViewController, UITableViewDataSource{
         let account = accountManager.accounts[indexPath.row]
         cell.configure(with: account)
         
+        cell.onViewDetails = {[weak self] in
+            guard let self = self else {return}
+            
+            let detailsVC = AccountDetailsViewController()
+            
+            detailsVC.account = account
+            self.navigationController?.pushViewController(detailsVC, animated: true)
+        }
+        
         return cell
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath){
+        let selectedAccount = accountManager.accounts[indexPath.row]
+        
+        print("Selected account : \(selectedAccount.accountHolder)")
+        tableView.deselectRow(at: indexPath, animated: true)
     }
     
     override func viewWillAppear(_ animated: Bool) {

@@ -4,12 +4,12 @@ class Account{
     let accountNumber : Int
     let accountHolder : String
     let accountType : String
-    let Balance : Float
+    let balance : Float
     
-    init(accountHolder: String, accountType: AccountType, Balance: Float) {
-        self.accountNumber = Int(MyUtils.makeTimeStampNumericID())
+    init(accountNumber: Int? = nil , accountHolder: String, accountType: AccountType, balance: Float) {
+        self.accountNumber = accountNumber ?? Int(MyUtils.makeTimeStampNumericID())
         self.accountHolder = accountHolder
         self.accountType = accountType.rawValue
-        self.Balance = Balance
+        self.balance = balance
     }
 }

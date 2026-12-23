@@ -9,6 +9,7 @@ class AccountTableViewCell: UITableViewCell {
     let accountNumber = UILabel()
     let balance = UILabel()
     let viewButton = UIButton(type: .system)
+    var onViewDetails: (() -> Void)?
 
     private let row1 = UIStackView()
     private let row2 = UIStackView()
@@ -33,6 +34,7 @@ class AccountTableViewCell: UITableViewCell {
 
         
         viewButton.setTitle("View Details", for: .normal)
+        viewButton.addTarget(self, action: #selector(viewDetailsTapped), for: .touchUpInside)
 
         
         row1.axis = .horizontal
@@ -85,6 +87,15 @@ class AccountTableViewCell: UITableViewCell {
             )
         ])
     }
+    
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        onViewDetails = nil
+    }
+    
+    @objc private func viewDetailsTapped() {
+        onViewDetails?()
+    }
 
     func configure(with account: Account) {
 
@@ -94,6 +105,6 @@ class AccountTableViewCell: UITableViewCell {
 
         accountNumber.text = String(account.accountNumber)
 
-        balance.text = String(account.Balance)
+        balance.text = String(account.balance)
     }
 }
