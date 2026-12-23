@@ -52,6 +52,8 @@ class ViewController: UIViewController {
         submitButton.translatesAutoresizingMaskIntoConstraints = false
         submitButton.backgroundColor = .systemBlue
         submitButton.layer.cornerRadius = 15
+        submitButton.isEnabled = false
+        submitButton.alpha = 0.5
         view.addSubview(submitButton)
     }
     
@@ -114,6 +116,37 @@ class ViewController: UIViewController {
     func setupActions(){
         accountTypeButton.addTarget(self, action: #selector(showAccountTypes), for: .touchUpInside)
         submitButton.addTarget(self, action: #selector(submitAccount), for: .touchUpInside)
+        
+        holderNameField.addTarget(self, action: #selector(textFieldDidChange), for: .editingChanged)
+        balanceField.addTarget(self, action: #selector(textFieldDidChange), for: .editingChanged)
+    }
+    
+    @objc func textFieldDidChange() {
+        validateForm()
+    }
+    
+    private func validateForm() {
+        let name = holderNameField.text?.trimmed ?? ""
+        let balanceText = balanceField.text?.trimmed ?? ""
+        let selectedType = accountTypeButton.currentTitle?.trimmed ?? ""
+        
+        guard !name.isEmpty,
+              let balance = Float(balanceText),
+              !selectedType.contains("Select Account Type")  else {
+            submitButton.isEnabled = false
+            return
+        }
+        
+        if isEditOperation, let existing = existingAccount {
+            let hasChanges = existing.accountHolder.trimmed != name || existing.balance != balance || existing.accountType != selectedType
+            if hasChanges {
+                submitButton.alpha = 1.0
+            }
+            submitButton.isEnabled = hasChanges
+            return
+        }
+        submitButton.isEnabled = true
+        submitButton.alpha = 1.0
     }
     
     @objc func submitAccount(){
@@ -222,6 +255,7 @@ class ViewController: UIViewController {
         for type in accountTypes{
             let action = UIAlertAction(title: type, style: .default){_ in
                 self.accountTypeButton.setTitle(type, for: .normal)
+                self.validateForm()
                 print("Selected Account: \(type)")
             }
             
