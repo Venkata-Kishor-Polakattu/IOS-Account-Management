@@ -34,7 +34,35 @@ class AccountManger : AccountService {
     
     func fetchAccounts() throws{
         let fetRequest = NSFetchRequest<Account>(entityName: "Account")
+        
+        fetRequest.sortDescriptors = [
+            //NSSortDescriptor(key: "balance", ascending: false),
+            NSSortDescriptor(key: "holderName", ascending: true),
+            NSSortDescriptor(key: "balance", ascending: false)
+        ]
         accounts = try context.fetch(fetRequest)
+    }
+    
+    
+    /*
+     - Sort by account number.
+     - Fetch 10 records per page by default.
+     - Calculate the offset using the page number.
+     - Return the fetched accounts.
+     */
+    func fetchAccounts(page: Int, pageSize: Int) throws -> [Account]{
+        guard page > 0, pageSize > 0 else{
+            return []
+        }
+        let fetchRequest = NSFetchRequest<Account>(entityName: "Account")
+        
+        fetchRequest.sortDescriptors = [
+            NSSortDescriptor(key: "accountNumber", ascending: true)
+        ]
+        
+        fetchRequest.fetchOffset = (pageSize * page) - pageSize
+        fetchRequest.fetchLimit = pageSize
+        return try context.fetch(fetchRequest)
     }
     
     func editAccount(account: Account, holderName: String, balance: Float, accountType: AccountType) throws {

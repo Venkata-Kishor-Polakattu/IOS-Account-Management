@@ -9,6 +9,8 @@ class AccountDetailsViewController: UIViewController {
     let balanceLabel = UILabel()
     let editButton = UIButton(type: .system)
     let deleteButton = UIButton(type: .system)
+    let withDrawButton = UIButton(type: .system)
+    let depositButton = UIButton(type: .system)
     
     let accountManager = AccountManger.shared
     
@@ -27,11 +29,15 @@ class AccountDetailsViewController: UIViewController {
     private func setupUI(){
         editButton.setTitle("Edit", for: .normal)
         deleteButton.setTitle("Delete", for: .normal)
+        withDrawButton.setTitle("Withdraw Money", for: .normal)
+        depositButton.setTitle("Deposit Money", for: .normal)
         
         editButton.backgroundColor = .blue
         deleteButton.backgroundColor = .red
+        depositButton.backgroundColor = .systemGreen
+        withDrawButton.backgroundColor = .darkGray
         
-        [editButton, deleteButton].forEach{
+        [editButton, deleteButton, withDrawButton, depositButton].forEach{
             $0.setTitleColor(.white, for: .normal)
             $0.layer.cornerRadius = 8
         }
@@ -42,9 +48,16 @@ class AccountDetailsViewController: UIViewController {
         buttonStack.distribution = .fillEqually
         buttonStack.heightAnchor.constraint(equalToConstant: 45).isActive = true
         buttonStack.widthAnchor.constraint(equalToConstant: 150).isActive = true
+        
+        let transactionsButtonStack = UIStackView(arrangedSubviews: [depositButton, withDrawButton])
+        transactionsButtonStack.axis = .horizontal
+        transactionsButtonStack.spacing = 10
+        transactionsButtonStack.distribution = .fillEqually
+        transactionsButtonStack.heightAnchor.constraint(equalToConstant: 45).isActive = true
+        transactionsButtonStack.widthAnchor.constraint(equalToConstant: 250).isActive = true
     
         
-        let stackView = UIStackView(arrangedSubviews: [holderNameLabel,accountTypeLabel,accountNumberLabel,balanceLabel,buttonStack])
+        let stackView = UIStackView(arrangedSubviews: [holderNameLabel,accountTypeLabel,accountNumberLabel,balanceLabel,buttonStack, transactionsButtonStack])
         
         stackView.axis = .vertical
         stackView.spacing = 20
@@ -65,6 +78,9 @@ class AccountDetailsViewController: UIViewController {
         editButton.addTarget(self, action: #selector(editAccount), for: .touchUpInside)
         
         deleteButton.addTarget(self, action: #selector(deleteAccount), for: .touchUpInside)
+        
+        withDrawButton.addTarget(self, action: #selector(performTransaction(_ :)), for: .touchUpInside)
+        depositButton.addTarget(self, action: #selector(performTransaction(_ :)), for: .touchUpInside)
     }
     
     @objc func editAccount(){
@@ -72,6 +88,12 @@ class AccountDetailsViewController: UIViewController {
         editVC.existingAccount = account
         editVC.isEditOperation = true
         navigationController?.pushViewController(editVC, animated: true)
+    }
+    
+    @objc func performTransaction(_ sender: UIButton){
+        let isDepositeTransaction = (sender == depositButton)
+        let transactionVC = TransactionViewController(isDeposit: isDepositeTransaction, accountNumber: account.accountNumber)
+        navigationController?.pushViewController(transactionVC, animated: true)
     }
     
     @objc func deleteAccount(){

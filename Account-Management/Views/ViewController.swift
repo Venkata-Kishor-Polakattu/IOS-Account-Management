@@ -135,6 +135,7 @@ class ViewController: UIViewController {
               let balance = Float(balanceText),
               !selectedType.contains("Select Account Type")  else {
             submitButton.isEnabled = false
+            submitButton.alpha = 0.5
             return
         }
         
