@@ -2,8 +2,8 @@ import Foundation
 
 class AccountValidations{
     
-    func validateAccountToAdd(_ account: AccountModel) throws{
-        guard isStringValid(account.accountHolder) else {
+    func validateAccountToAdd(_ account: Account) throws{
+        guard isStringValid(account.holderName ?? "") else {
             throw AccountValidationError.invalidHolderName
         }
         
@@ -16,7 +16,7 @@ class AccountValidations{
         return !text.trimmed.isEmpty
     }
     
-    func validateAccountToUpdate(_ account: AccountModel) throws {
+    func validateAccountToUpdate(_ account: Account) throws {
         
         try validateAccountToAdd(account)
         

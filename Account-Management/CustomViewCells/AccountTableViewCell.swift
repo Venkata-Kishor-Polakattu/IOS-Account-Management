@@ -97,9 +97,9 @@ class AccountTableViewCell: UITableViewCell {
         onViewDetails?()
     }
 
-    func configure(with account: AccountModel) {
+    func configure(with account: Account) {
 
-        holderName.text = account.accountHolder
+        holderName.text = account.holderName
 
         accountType.text = account.accountType
 

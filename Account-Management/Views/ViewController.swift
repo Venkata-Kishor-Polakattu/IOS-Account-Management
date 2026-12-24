@@ -11,7 +11,7 @@ class ViewController: UIViewController {
     let submitButton = UIButton()
     var isEditOperation = false
     
-    var existingAccount : AccountModel? = nil
+    var existingAccount : Account? = nil
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -70,7 +70,7 @@ class ViewController: UIViewController {
     private func applyFormState(){
         if isEditOperation {
             submitButton.setTitle("Update", for: .normal)
-            holderNameField.text = existingAccount?.accountHolder
+            holderNameField.text = existingAccount?.holderName
             balanceField.text = existingAccount.map { String($0.balance)} ?? ""
             accountTypeButton.setTitle(existingAccount?.accountType, for: .normal)
         } else {
@@ -139,7 +139,7 @@ class ViewController: UIViewController {
         }
         
         if isEditOperation, let existing = existingAccount {
-            let hasChanges = existing.accountHolder.trimmed != name || existing.balance != balance || existing.accountType != selectedType
+            let hasChanges = existing.holderName?.trimmed != name || existing.balance != balance || existing.accountType != selectedType
             if hasChanges {
                 submitButton.alpha = 1.0
             }
@@ -158,36 +158,39 @@ class ViewController: UIViewController {
             ) ?? .CURRENT
 
             let balance = Float(balanceField.text ?? "") ?? 0
-        
-            let account = AccountModel(
-                accountNumber: isEditOperation ? existingAccount?.accountNumber : nil,
-                accountHolder: holderName,
-                accountType: accountType,
-                balance: balance
-            )
+
         
         do {
             if isEditOperation {
+    
+                try accountManager.editAccount(account: existingAccount!, holderName: holderName, balance: balance, accountType: accountType)
                 
-                try accountManager.editAccount(account)
                 if let detailsVC = navigationController?.viewControllers.first(where: { $0 is AccountDetailsViewController}) as? AccountDetailsViewController{
-                    detailsVC.updateAccountDetails(account)
+                    do {
+                        try detailsVC.updateAccountDetails(existingAccount?.accountNumber ?? 0)
+                    }catch BankError.accountNotFound{
+                        present(MyUtils.showAlert(message: BankError.accountNotFound.errorDiscription, type: .error), animated: true)
+                    }catch{
+                        present(MyUtils.showAlert(message: "Unexpected Error", type: .error), animated: true)
+                    }
                 }
+                
                 self.navigationController?.popViewController(animated: true)
             }else {
                 try accountManager.addAccount(holderName: holderName, balance: balance, accountType: accountType)
             }
-            showAlert(message: "Account \(isEditOperation ? "Updated" : "Added") successfully", type: .success)
+            //showAlert(message: "Account \(isEditOperation ? "Updated" : "Added") successfully", type: .success)
+            present(MyUtils.showAlert(message: "Account \(isEditOperation ? "Updated" : "Added") successfully", type: .success), animated: true)
             assignDefaultValues()
         
         }catch let error as AccountValidationError{
-            showAlert(message: error.errorDiscription ?? "", type: .warning)
+            present(MyUtils.showAlert(message: error.errorDiscription ?? "", type: .warning), animated: true)
         
         }catch let error as BankError{
-            showAlert(message: error.errorDiscription, type: .warning)
+            present(MyUtils.showAlert(message: error.errorDiscription, type: .warning), animated: true)
         
         }catch {
-            showAlert(message: "Something went wrong", type: .error)
+            present(MyUtils.showAlert(message: "Something went wrong", type: .error), animated: true)
         }
         isEditOperation = false
     }
@@ -243,10 +246,6 @@ class ViewController: UIViewController {
         alert.addAction(UIAlertAction(title: "OK", style: .default))
 
         present(alert, animated: true)
-//        let alert = UIAlertController(title: "Account Management", message: message, preferredStyle: .alert)
-//        alert.addAction(UIAlertAction(title: "OK", style: .default))
-//        
-//        present(alert, animated: true)
     }
     
     @objc func showAccountTypes(){

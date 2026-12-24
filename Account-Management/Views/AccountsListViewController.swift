@@ -86,13 +86,17 @@ class AccountsListViewController: UIViewController, UITableViewDataSource, UITab
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath){
         let selectedAccount = accountManager.accounts[indexPath.row]
-        
-        print("Selected account : \(selectedAccount.accountHolder)")
+        print("Selected account : \(selectedAccount.holderName)")
         tableView.deselectRow(at: indexPath, animated: true)
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        do {
+            try accountManager.fetchAccounts()
+        }catch {
+            present(MyUtils.showAlert(message: "Error while fetching Accounts", type: .error),animated: true)
+        }
         print("List appearing")
             print("Accounts available:", accountManager.accounts.count)
         accountTableView.reloadData()

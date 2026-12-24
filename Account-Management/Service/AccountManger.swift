@@ -8,27 +8,20 @@ class AccountManger : AccountService {
     
     let validator = AccountValidations()
     
-    var accounts : [AccountModel] = []
+    var accounts : [Account] = []
     let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
     
+
     
-    
-    
-//    func addAccount(_ account: AccountModel)throws {
-//        try validator.validateAccountToAdd(account)
-//        
-//        accounts.append(account)
-//    }
     func addAccount(holderName: String, balance: Float, accountType: AccountType) throws {
-        let accountModel = AccountModel(accountHolder: holderName, accountType: accountType, balance: balance)
-        try validator.validateAccountToAdd(accountModel)
         
         let account = Account(context: context)
         
-        account.holderName = accountModel.accountHolder
-        account.accountNumber = accountModel.accountNumber
-        account.accountType = accountModel.accountType
-        account.balance = accountModel.balance
+        account.holderName = holderName
+        account.accountNumber = MyUtils.makeTimeStampNumericID()
+        account.accountType = accountType.rawValue
+        account.balance = balance
+        try validator.validateAccountToAdd(account)
         
         do {
             try context.save()
@@ -39,26 +32,34 @@ class AccountManger : AccountService {
         }
     }
     
-    func editAccount(_ account: AccountModel) throws {
-        let index = try findAccountIndex(account.accountNumber)
+    func fetchAccounts() throws{
+        let fetRequest = NSFetchRequest<Account>(entityName: "Account")
+        accounts = try context.fetch(fetRequest)
+    }
+    
+    func editAccount(account: Account, holderName: String, balance: Float, accountType: AccountType) throws {
+        
+        account.holderName = holderName
+        account.accountType = accountType.rawValue
+        account.balance = balance
+        //let index = try findAccountIndex(accountNumber)
         try validator.validateAccountToAdd(account)
-        accounts[index] = account
+        try context.save()
+        
     }
     
-    func deleteAccount(_ accountNumber: Int) throws {
-        let index = try findAccountIndex(Int64(accountNumber))
-        accounts.remove(at: index)
+    func deleteAccount(_ account: Account) throws {
+        context.delete(account)
+        try context.save()
+        print("Account Deleted Successfully: \(account.accountNumber)")
     }
     
-    func findAccount(_ accountNumber: Int64) throws -> AccountModel {
-        let index = try findAccountIndex(accountNumber)
-        return accounts[index]
-    }
-    
-    func findAccountIndex(_ accountNumber: Int64) throws -> Int {
-        guard let index = accounts.firstIndex(where: { $0.accountNumber == accountNumber }) else {
-                throw BankError.accountNotFound
-            }
-        return index
+    func fetchAccount(_ accountNumber: Int64) throws -> Account? {
+        let fetchRequest = NSFetchRequest<Account>(entityName: "Account")
+        
+        fetchRequest.predicate = NSPredicate(format: "accountNumber == %lld", accountNumber)
+        
+        fetchRequest.fetchLimit = 1
+        return try context.fetch(fetchRequest).first
     }
 }

@@ -1,7 +1,7 @@
 import UIKit
 
 class AccountDetailsViewController: UIViewController {
-    var account: AccountModel!
+    var account: Account!
     
     let holderNameLabel = UILabel()
     let accountTypeLabel = UILabel()
@@ -10,11 +10,13 @@ class AccountDetailsViewController: UIViewController {
     let editButton = UIButton(type: .system)
     let deleteButton = UIButton(type: .system)
     
+    let accountManager = AccountManger.shared
+    
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        title = "Account Details by Sangmsh"
+        title = "Account Details"
         view.backgroundColor = .systemGroupedBackground
         
         setupUI()
@@ -77,17 +79,19 @@ class AccountDetailsViewController: UIViewController {
         
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive){ _ in
-            AccountManger.shared.accounts.removeAll {
-                $0.accountNumber == self.account.accountNumber
+            do {
+                try self.accountManager.deleteAccount(self.account)
+                self.navigationController?.popViewController(animated: true)
+            }catch{
+                self.present(MyUtils.showAlert(message: "Failed to delete the account", type: .error), animated: true)
             }
-            self.navigationController?.popViewController(animated: true)
         })
         present(alert, animated: true)
     }
     
     private func displayAccountDetails() {
-        holderNameLabel.text = "Account Holder : \(account.accountHolder)"
-        accountTypeLabel.text = "Account Type : \(account.accountType)"
+        holderNameLabel.text = "Account Holder : \(account.holderName!)"
+        accountTypeLabel.text = "Account Type : \(account.accountType!)"
         accountNumberLabel.text = "Account Number : \(account.accountNumber)"
         balanceLabel.text = "Balance : \(account.balance)"
     }
@@ -98,8 +102,17 @@ class AccountDetailsViewController: UIViewController {
         displayAccountDetails()
     }
     
-    func updateAccountDetails(_ account: AccountModel){
-        self.account = account
+    func updateAccountDetails(_ accountNumber: Int64) throws {
+        let foundAccount : Account?
+        do {
+            foundAccount = try accountManager.fetchAccount(accountNumber)
+            guard foundAccount != nil else {
+                throw BankError.accountNotFound
+            }
+            account = foundAccount
+        }catch {
+            throw error
+        }
         displayAccountDetails()
     }
     
