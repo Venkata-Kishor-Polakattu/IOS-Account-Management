@@ -1,10 +1,3 @@
-//
-//  AppDelegate.swift
-//  Account-Management
-//
-//  Created by SRIKANTH CS on 22/12/26.
-//
-
 import UIKit
 import CoreData
 
