@@ -14,7 +14,7 @@ class AccountDetailsViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        title = "Account Details"
+        title = "Account Details by Sangmsh"
         view.backgroundColor = .systemGroupedBackground
         
         setupUI()
