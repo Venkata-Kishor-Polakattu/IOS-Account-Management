@@ -1,7 +1,7 @@
 import UIKit
 
 class AccountDetailsViewController: UIViewController {
-    var account: Account!
+    var account: AccountModel!
     
     let holderNameLabel = UILabel()
     let accountTypeLabel = UILabel()
@@ -98,7 +98,7 @@ class AccountDetailsViewController: UIViewController {
         displayAccountDetails()
     }
     
-    func updateAccountDetails(_ account: Account){
+    func updateAccountDetails(_ account: AccountModel){
         self.account = account
         displayAccountDetails()
     }

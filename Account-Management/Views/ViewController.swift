@@ -1,4 +1,5 @@
 import UIKit
+internal import CoreData
 
 class ViewController: UIViewController {
     
@@ -10,7 +11,7 @@ class ViewController: UIViewController {
     let submitButton = UIButton()
     var isEditOperation = false
     
-    var existingAccount : Account? = nil
+    var existingAccount : AccountModel? = nil
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -157,8 +158,8 @@ class ViewController: UIViewController {
             ) ?? .CURRENT
 
             let balance = Float(balanceField.text ?? "") ?? 0
-
-            let account = Account(
+        
+            let account = AccountModel(
                 accountNumber: isEditOperation ? existingAccount?.accountNumber : nil,
                 accountHolder: holderName,
                 accountType: accountType,
@@ -174,10 +175,10 @@ class ViewController: UIViewController {
                 }
                 self.navigationController?.popViewController(animated: true)
             }else {
-                try accountManager.addAccount(account)
-                assignDefaultValues()
+                try accountManager.addAccount(holderName: holderName, balance: balance, accountType: accountType)
             }
             showAlert(message: "Account \(isEditOperation ? "Updated" : "Added") successfully", type: .success)
+            assignDefaultValues()
         
         }catch let error as AccountValidationError{
             showAlert(message: error.errorDiscription ?? "", type: .warning)
