@@ -1,6 +1,7 @@
 import UIKit
 
-class AccountDetailsViewController: UIViewController {
+class AccountDetailsViewController: UIViewController, UITableViewDataSource,  UITableViewDelegate{
+    
     var account: Account!
     
     let holderNameLabel = UILabel()
@@ -11,6 +12,16 @@ class AccountDetailsViewController: UIViewController {
     let deleteButton = UIButton(type: .system)
     let withDrawButton = UIButton(type: .system)
     let depositButton = UIButton(type: .system)
+    
+    let transactionLabel = UILabel()
+    let transactionTableView = UITableView()
+    var transactions : [Transaction] {
+        let transactionSet = account.transactions as? Set<Transaction> ?? []
+        
+        return transactionSet.sorted {
+            $0.transactionDate!  > $1.transactionDate!
+        }
+    }
     
     let accountManager = AccountManger.shared
     
@@ -42,26 +53,29 @@ class AccountDetailsViewController: UIViewController {
             $0.layer.cornerRadius = 8
         }
         
+        transactionLabel.text = "Transactions History"
+        transactionTableView.delegate = self
+        transactionTableView.dataSource = self
+        transactionTableView.heightAnchor.constraint(equalToConstant: 300).isActive = true
+        
         let buttonStack = UIStackView(arrangedSubviews: [editButton, deleteButton])
         buttonStack.axis = .horizontal
         buttonStack.spacing = 12
         buttonStack.distribution = .fillEqually
         buttonStack.heightAnchor.constraint(equalToConstant: 45).isActive = true
-        buttonStack.widthAnchor.constraint(equalToConstant: 150).isActive = true
         
         let transactionsButtonStack = UIStackView(arrangedSubviews: [depositButton, withDrawButton])
         transactionsButtonStack.axis = .horizontal
         transactionsButtonStack.spacing = 10
         transactionsButtonStack.distribution = .fillEqually
         transactionsButtonStack.heightAnchor.constraint(equalToConstant: 45).isActive = true
-        transactionsButtonStack.widthAnchor.constraint(equalToConstant: 250).isActive = true
     
         
-        let stackView = UIStackView(arrangedSubviews: [holderNameLabel,accountTypeLabel,accountNumberLabel,balanceLabel,buttonStack, transactionsButtonStack])
+        let stackView = UIStackView(arrangedSubviews: [holderNameLabel,accountTypeLabel,accountNumberLabel,balanceLabel,buttonStack, transactionsButtonStack, transactionLabel, transactionTableView])
         
         stackView.axis = .vertical
         stackView.spacing = 20
-        stackView.alignment = .leading
+        stackView.alignment = .fill
         
         stackView.translatesAutoresizingMaskIntoConstraints = false
         
@@ -92,7 +106,7 @@ class AccountDetailsViewController: UIViewController {
     
     @objc func performTransaction(_ sender: UIButton){
         let isDepositeTransaction = (sender == depositButton)
-        let transactionVC = TransactionViewController(isDeposit: isDepositeTransaction, accountNumber: account.accountNumber)
+        let transactionVC = TransactionViewController(isDeposit: isDepositeTransaction, account: account)
         navigationController?.pushViewController(transactionVC, animated: true)
     }
     
@@ -118,10 +132,25 @@ class AccountDetailsViewController: UIViewController {
         balanceLabel.text = "Balance : \(account.balance)"
     }
     
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+       return transactions.count
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+        
+        let transaction = transactions[indexPath.row]
+        
+        cell.textLabel?.text = transaction.type
+        cell.detailTextLabel?.text = "\(transaction.amount)"
+        return cell
+    }
+    
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         print("Account Details view is reloaded")
         displayAccountDetails()
+        transactionTableView.reloadData()
     }
     
     func updateAccountDetails(_ accountNumber: Int64) throws {
@@ -129,11 +158,13 @@ class AccountDetailsViewController: UIViewController {
         do {
             foundAccount = try accountManager.fetchAccount(accountNumber)
             guard foundAccount != nil else {
-                throw BankError.accountNotFound
+                present(MyUtils.showAlert(message: BankError.accountNotFound.errorDiscription, type: .warning), animated: true)
+                return
             }
             account = foundAccount
         }catch {
-            throw error
+            present(MyUtils.showAlert(message: "Failed To Update Account", type: .error), animated: true)
+            return
         }
         displayAccountDetails()
     }

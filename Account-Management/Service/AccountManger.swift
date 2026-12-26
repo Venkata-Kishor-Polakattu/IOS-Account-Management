@@ -90,4 +90,8 @@ class AccountManger : AccountService {
         fetchRequest.fetchLimit = 1
         return try context.fetch(fetchRequest).first
     }
+    
+    func saveContext() throws {
+        try context.save()
+    }
 }
